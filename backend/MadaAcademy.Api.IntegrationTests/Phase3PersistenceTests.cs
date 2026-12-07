@@ -158,10 +158,18 @@ public sealed class Phase3PersistenceTests
 
         using var adminClient = factory.CreateClient();
         TestData.Authenticate(adminClient, await TestData.LoginAsync(adminClient, platformAdmin));
-        Assert.Equal(HttpStatusCode.Conflict, (await adminClient.DeleteAsJsonAsync($"/api/v1/platform/demo-leads/{leadId}", new { reason = "اختبار" })).StatusCode);
+        using var rejectedDelete = new HttpRequestMessage(HttpMethod.Delete, $"/api/v1/platform/demo-leads/{leadId}")
+        {
+            Content = JsonContent.Create(new { reason = "اختبار" })
+        };
+        Assert.Equal(HttpStatusCode.Conflict, (await adminClient.SendAsync(rejectedDelete)).StatusCode);
 
         Assert.Equal(HttpStatusCode.OK, (await adminClient.PatchAsJsonAsync($"/api/v1/platform/demo-leads/{leadId}/status", new { status = "REJECTED" })).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await adminClient.DeleteAsJsonAsync($"/api/v1/platform/demo-leads/{leadId}", new { reason = "بيانات اختبارية" })).StatusCode);
+        using var acceptedDelete = new HttpRequestMessage(HttpMethod.Delete, $"/api/v1/platform/demo-leads/{leadId}")
+        {
+            Content = JsonContent.Create(new { reason = "بيانات اختبارية" })
+        };
+        Assert.Equal(HttpStatusCode.NoContent, (await adminClient.SendAsync(acceptedDelete)).StatusCode);
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<MadaDbContext>();
         Assert.DoesNotContain(db.Leads, lead => lead.Id == Guid.Parse(leadId));

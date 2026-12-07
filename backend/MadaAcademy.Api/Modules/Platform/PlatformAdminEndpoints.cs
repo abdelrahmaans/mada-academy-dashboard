@@ -7,6 +7,7 @@ using MadaAcademy.Api.Auth;
 using MadaAcademy.Api.Persistence;
 using MadaAcademy.Api.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 
 namespace MadaAcademy.Api.Modules.Platform;
 
@@ -982,7 +983,7 @@ public static class PlatformAdminEndpoints
         return Results.Ok(new { data = MapDemoLead(lead) });
     }
 
-    private static async Task<IResult> DeletePlatformDemoLeadAsync(Guid leadId, DeleteDemoLeadRequest request, MadaDbContext db, ClaimsPrincipal principal, CancellationToken cancellationToken)
+    private static async Task<IResult> DeletePlatformDemoLeadAsync(Guid leadId, [FromBody] DeleteDemoLeadRequest request, MadaDbContext db, ClaimsPrincipal principal, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.Reason) || request.Reason.Trim().Length < 4)
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["reason"] = ["A deletion reason of at least four characters is required."] });

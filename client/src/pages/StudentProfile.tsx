@@ -36,6 +36,7 @@ import {
   Edit,
   X,
   Share2,
+  Menu,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -64,7 +65,6 @@ import RoleDashboardShell from "@/components/RoleDashboardShell";
 import RoleDateBadge from "@/components/RoleDateBadge";
 import { getRoleDefinition } from "@/lib/roleNavigation";
 import type { RoleCode } from "@/contexts/RoleScopeContext";
-import { Menu } from "lucide-react";
 import "./StudentProfile.css";
 
 type TabKey = "OVERVIEW" | "FINANCE" | "COMPETITIONS" | "SKILLS" | "FAMILY";

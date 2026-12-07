@@ -44,8 +44,10 @@ public sealed class DemoDataSeederTests
             session.InstructorId = offering.InstructorId;
         db.InvoiceLines.RemoveRange(await db.InvoiceLines.ToListAsync());
         db.PaymentTransactions.RemoveRange(await db.PaymentTransactions.ToListAsync());
+        db.InvoiceCorrectionRequests.RemoveRange(await db.InvoiceCorrectionRequests.ToListAsync());
         db.Invoices.RemoveRange(await db.Invoices.ToListAsync());
         db.Expenses.RemoveRange(await db.Expenses.ToListAsync());
+        db.ApprovalRequests.RemoveRange(await db.ApprovalRequests.Where(item => item.RequestType == "INVOICE_CORRECTION").ToListAsync());
         db.ApprovalRequests.RemoveRange(await db.ApprovalRequests.Where(item => item.RequestType == "EXPENSE_APPROVAL").ToListAsync());
         db.StateTransitions.RemoveRange(await db.StateTransitions.Where(item => item.AggregateType == "EXPENSE").ToListAsync());
         db.AuditEvents.RemoveRange(await db.AuditEvents.Where(item => item.Action == "EXPENSE_APPROVED").ToListAsync());
