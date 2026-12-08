@@ -60,7 +60,7 @@ test.describe("Comprehensive Multi-Role Interactive UX & Functional Audit", () =
     const ticketBtn = page.locator("button:has-text('تسجيل تذكرة دعم')");
     if (await ticketBtn.isVisible()) {
       await ticketBtn.click();
-      const targetBadge = page.locator("text=مدير الفرع المباشر (Branch Manager - R02)");
+      const targetBadge = page.locator("[role='dialog']").getByText(/Branch Manager - R02/);
       await expect(targetBadge).toBeVisible({ timeout: 5000 });
       // The shared modal is translated by the active locale, so the footer
       // label may be rendered as "Cancel" even though the source label is Arabic.
@@ -105,17 +105,13 @@ test.describe("Comprehensive Multi-Role Interactive UX & Functional Audit", () =
     await intakeTab.scrollIntoViewIfNeeded();
     await expect(intakeTab).toBeVisible({ timeout: 8000 });
 
-    // Open Student Details Modal and verify isolated scroll
+    // Open the student's full profile. The current production flow navigates
+    // to StudentProfile instead of opening the former details modal in-place.
     const firstStudentBtn = page.locator("button.student-identity").first();
     if (await firstStudentBtn.isVisible()) {
       await firstStudentBtn.click();
-      const studentModal = page.locator(".student-details-dialog");
-      await expect(studentModal).toBeVisible({ timeout: 5000 });
-
-      // Verify close button
-      const closeBtn = page.locator(".student-details-dialog .icon-button[aria-label='إغلاق']");
-      await closeBtn.click();
-      await expect(studentModal).not.toBeVisible();
+      await expect(page).toHaveURL(/\/students\/[^/]+$/, { timeout: 5000 });
+      await expect(page.locator("h1").first()).toBeVisible({ timeout: 5000 });
     }
   });
 
@@ -174,7 +170,7 @@ test.describe("Comprehensive Multi-Role Interactive UX & Functional Audit", () =
     // Check Competitions
     await page.goto("/competitions");
     await page.waitForLoadState("networkidle");
-    const compHeader = page.locator("h1:has-text('معسكرات البطولات ولوحة الشرف الذهبية')");
+    const compHeader = page.locator("h1.comp-header-title");
     await expect(compHeader).toBeVisible({ timeout: 8000 });
   });
 
