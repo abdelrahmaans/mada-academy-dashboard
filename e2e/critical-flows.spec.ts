@@ -312,7 +312,11 @@ test.describe("critical local MVP journeys", () => {
   test("R04 preserves the live boundary when attendance loading fails", async ({ page }) => {
     await login(page, "staff", "+201000000010");
     await expect(page).toHaveURL(/\/instructor-desk$/);
-    await page.route(/\/sessions\/[^/]+\/attendance(?:\?.*)?$/, async route => {
+    await page.route("**/*", async route => {
+      if (!route.request().url().includes("/attendance")) {
+        await route.continue();
+        return;
+      }
       await new Promise(resolve => setTimeout(resolve, 750));
       await route.abort();
     });
