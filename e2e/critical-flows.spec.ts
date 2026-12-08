@@ -317,6 +317,9 @@ test.describe("critical local MVP journeys", () => {
       await route.abort();
     });
     await page.getByRole("button", { name: /الحضور/ }).click();
+    const sessionSelect = page.locator("select").first();
+    await expect(sessionSelect).toBeVisible();
+    await sessionSelect.selectOption("50000000-0000-0000-0000-000000000003");
     await expect(page.getByRole("alert")).toContainText("تعذر تحميل أو حفظ بيانات الحضور");
     await expect(page.getByRole("alert")).toContainText("لم يتم عرض قائمة طلاب تجريبية");
     await expect(page.getByRole("button", { name: "إعادة المحاولة", exact: true })).toBeVisible();
