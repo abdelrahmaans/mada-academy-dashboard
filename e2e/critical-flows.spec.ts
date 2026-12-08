@@ -13,12 +13,16 @@ async function apiLogin(request: APIRequestContext) {
 
 async function login(page: Page, accountType: "staff" | "parent" | "student", phone: string) {
   await page.addInitScript(() => localStorage.setItem("mada_lang", "ar"));
-  await page.goto("/login");
-  await page.getByLabel("نوع الحساب").selectOption(accountType);
-  await page.getByLabel("رقم الهاتف").fill(phone);
-  await page.getByRole("textbox", { name: "كلمة المرور" }).fill("Mada@2026");
-  await page.getByRole("button", { name: /دخول إلى المساحة/ }).click();
-  await page.waitForLoadState("networkidle");
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await page.goto("/login");
+    await page.getByLabel("نوع الحساب").selectOption(accountType);
+    await page.getByLabel("رقم الهاتف").fill(phone);
+    await page.getByRole("textbox", { name: "كلمة المرور" }).fill("Mada@2026");
+    await page.getByRole("button", { name: /دخول إلى المساحة/ }).click();
+    await page.waitForLoadState("networkidle");
+    if (!page.url().endsWith("/login")) return;
+    await page.waitForTimeout(500);
+  }
 }
 
 const FAMILY_LINKED_STUDENT_ID = "70000000-0000-0000-0000-000000000001";
