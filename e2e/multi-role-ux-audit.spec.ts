@@ -62,7 +62,10 @@ test.describe("Comprehensive Multi-Role Interactive UX & Functional Audit", () =
       await ticketBtn.click();
       const targetBadge = page.locator("text=مدير الفرع المباشر (Branch Manager - R02)");
       await expect(targetBadge).toBeVisible({ timeout: 5000 });
-      await page.locator("button:has-text('إلغاء')").click();
+      // The shared modal is translated by the active locale, so the footer
+      // label may be rendered as "Cancel" even though the source label is Arabic.
+      // Use the modal's first button (the X close control) instead of a locale-specific label.
+      await page.locator("[role='dialog'] button").first().click();
     }
   });
 
@@ -96,7 +99,10 @@ test.describe("Comprehensive Multi-Role Interactive UX & Functional Audit", () =
     // Go to /students and check "طلاب جدد محولون من التسويق"
     await page.goto("/students");
     await page.waitForLoadState("networkidle");
-    const intakeTab = page.locator("button:has-text('طلاب جدد محولون من التسويق')");
+    const intakeTab = page.locator(".student-filter-tabs .filter-tab").filter({
+      hasText: /طلاب جدد محولون من (التسويق|Marketing Desk)/,
+    });
+    await intakeTab.scrollIntoViewIfNeeded();
     await expect(intakeTab).toBeVisible({ timeout: 8000 });
 
     // Open Student Details Modal and verify isolated scroll
@@ -152,7 +158,8 @@ test.describe("Comprehensive Multi-Role Interactive UX & Functional Audit", () =
     expect(await rawGroupUuid.isVisible()).toBeFalsy();
 
     // Check link to supervision assignments
-    const supervisionLink = page.locator("a:has-text('إسناد الإشراف الأكاديمي ↗')");
+    const supervisionLink = page.locator("a[href='/supervision-assignments']");
+    await supervisionLink.scrollIntoViewIfNeeded();
     await expect(supervisionLink).toBeVisible({ timeout: 8000 });
 
     // Open a group details dialog
