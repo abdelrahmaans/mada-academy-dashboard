@@ -318,7 +318,11 @@ test.describe("critical local MVP journeys", () => {
         return;
       }
       await new Promise(resolve => setTimeout(resolve, 750));
-      await route.abort();
+      await route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ message: "attendance unavailable" }),
+      });
     });
     await page.getByRole("button", { name: /الحضور/ }).click();
     const sessionSelect = page.locator("select").first();
