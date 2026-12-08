@@ -9,13 +9,16 @@ async function loginStaff(page: Page, phone: string) {
       console.log("RESPONSE:", res.url(), res.status());
     }
   });
-  await page.goto("/login");
-  await page.waitForLoadState("domcontentloaded");
-  await page.locator("#login-account-type").selectOption("staff");
-  await page.locator("#login-phone").fill(phone);
-  await page.locator("#login-password").fill("Mada@2026");
-  await page.locator("button.auth-login-primary").click();
-  await page.waitForTimeout(3000);
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await page.goto("/login");
+    await page.waitForLoadState("domcontentloaded");
+    await page.locator("#login-account-type").selectOption("staff");
+    await page.locator("#login-phone").fill(phone);
+    await page.locator("#login-password").fill("Mada@2026");
+    await page.locator("button.auth-login-primary").click();
+    await page.waitForTimeout(3000);
+    if (!page.url().endsWith("/login")) break;
+  }
   console.log("CURRENT URL AFTER LOGIN:", page.url());
 }
 
