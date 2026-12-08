@@ -808,9 +808,10 @@ const isLocalHost = typeof window !== "undefined" && (
   window.location.port === "5173"
 );
 const REMOTE_API_BASE = (import.meta.env.VITE_API_URL || "https://academy-dashboard.runasp.net/api/v1").replace(/\/$/, "");
+const LOCAL_API_BASE = (import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1").replace(/\/$/, "");
 let API_BASE = (
   isLocalHost
-    ? "http://localhost:5000/api/v1"
+    ? LOCAL_API_BASE
     : REMOTE_API_BASE
 ).replace(/\/$/, "");
 const ACCESS_KEY = "mada.accessToken";

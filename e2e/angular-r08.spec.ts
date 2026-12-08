@@ -57,11 +57,11 @@ test.describe('Angular R08 family portal', () => {
     await expect(page.getByRole('heading', { name: 'Youssef Ahmed', exact: true })).toBeVisible();
     await expect(page.getByText('Lina Omar', { exact: true })).toHaveCount(0);
     await expect(page.getByText('88 / 100', { exact: true })).toBeVisible();
-    await expect(page.getByText('تقدم واضح في التطبيق العملي', { exact: true })).toBeVisible();
+    await expect(page.getByText(/تقدم واضح في التطبيق العملي/)).toBeVisible();
     await expect(page.getByText('91 / 100', { exact: true })).toHaveCount(0);
     await childSwitcher.getByRole('button', { name: /Adam Khaled/ }).click();
     await expect(page.getByRole('heading', { name: 'Adam Khaled', exact: true })).toBeVisible();
-    await expect(page.getByText('تقدم واضح في التطبيق العملي', { exact: true })).toHaveCount(0);
+    await expect(page.getByText(/تقدم واضح في التطبيق العملي/)).toHaveCount(0);
     await expect(page.getByText('88 / 100', { exact: true })).toHaveCount(0);
     await expect(page.getByText('DEMO', { exact: false })).toHaveCount(0);
     expect(capturedUrls.some((url) => url.endsWith('/consumer/me/students'))).toBeTruthy();

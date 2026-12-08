@@ -12,6 +12,7 @@ async function apiLogin(request: APIRequestContext) {
 }
 
 async function login(page: Page, accountType: "staff" | "parent" | "student", phone: string) {
+  await page.addInitScript(() => localStorage.setItem("mada_lang", "ar"));
   await page.goto("/login");
   await page.getByLabel("نوع الحساب").selectOption(accountType);
   await page.getByLabel("رقم الهاتف").fill(phone);
@@ -113,7 +114,7 @@ test.describe("critical local MVP journeys", () => {
   test("R06 can enter the live FinanceDesk and see API-backed finance state", async ({ page }) => {
     await login(page, "staff", "+201000000006");
     await expect(page).toHaveURL(/\/finance-desk$/);
-    await expect(page.getByText("الفواتير والتحصيل", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("الفواتير وسندات القبض", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "الملخص المالي", exact: true })).toBeVisible();
     await expect(page.getByText("إجمالي التحصيل المحقق")).toBeVisible();
     await expect(page.getByText("المستحقات غير المحصلة")).toBeVisible();

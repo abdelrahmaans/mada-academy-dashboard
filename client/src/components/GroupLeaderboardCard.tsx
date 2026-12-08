@@ -73,6 +73,7 @@ export default function GroupLeaderboardCard({
   // Generate student-aware leaderboard so it never appears blank
   const getInitialLeaderboard = (): GroupLeaderboardItem[] => {
     if (fallbackItems && fallbackItems.length > 0) return fallbackItems;
+    if (currentStudentId) return [];
     const base = [...DEMO_LEADERBOARD];
     if (currentStudentId) {
       const activeName = studentName || "الطالب المتفوق";
