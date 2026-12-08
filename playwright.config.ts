@@ -8,6 +8,9 @@ export default defineConfig({
   testIgnore: ["**/angular-r03.spec.ts", "**/angular-r04.spec.ts", "**/angular-r06.spec.ts", "**/angular-r08.spec.ts", "**/angular-r09.spec.ts"],
   timeout: 45_000,
   fullyParallel: false,
+  // The E2E backend runs on one shared in-memory database; parallel workers
+  // can invalidate each other's seeded sessions and create false login failures.
+  workers: process.env.CI ? 1 : undefined,
   retries: 0,
   reporter: [
     ["list"],
