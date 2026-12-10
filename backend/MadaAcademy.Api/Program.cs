@@ -115,6 +115,18 @@ if (IsEnabled("MADA_APPLY_MIGRATIONS") || seedDemoData)
         await database.Database.MigrateAsync();
     if (seedDemoData)
         await DemoDataSeeder.SeedAsync(database);
+    }
+}
+
+if (IsEnabled("MADA_BOOTSTRAP_ADMIN_ENABLED"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await PlatformAdminBootstrapper.EnsureAsync(
+        scope.ServiceProvider.GetRequiredService<MadaDbContext>(),
+        scope.ServiceProvider.GetRequiredService<PasswordHashService>(),
+        app.Configuration,
+        scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("PlatformAdminBootstrapper"),
+        CancellationToken.None);
 }
 
 app.UseExceptionHandler();
