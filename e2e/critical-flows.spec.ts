@@ -327,6 +327,13 @@ test.describe("critical local MVP journeys", () => {
     await page.getByRole("button", { name: /الحضور/ }).click();
     const sessionSelect = page.locator("select").first();
     await expect(sessionSelect).toBeVisible();
+    const sessionValues = await sessionSelect.locator("option").evaluateAll(options =>
+      options.map(option => (option as HTMLOptionElement).value)
+    );
+    const alternateSession = sessionValues.find(
+      value => value !== "50000000-0000-0000-0000-000000000003"
+    );
+    if (alternateSession) await sessionSelect.selectOption(alternateSession);
     await sessionSelect.selectOption("50000000-0000-0000-0000-000000000003");
     await expect(page.getByRole("alert")).toContainText("تعذر تحميل أو حفظ بيانات الحضور");
     await expect(page.getByRole("alert")).toContainText("لم يتم عرض قائمة طلاب تجريبية");
