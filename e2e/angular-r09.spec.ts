@@ -66,16 +66,16 @@ test.describe('Angular R09 student portal', () => {
     expect(sessions.every((item) => item.studentId === studentId)).toBeTruthy();
     expect(sessions).toContainEqual(expect.objectContaining({
       studentId,
-      score: 92,
-      notes: 'أداء ممتاز وتفاعل متميز',
+      score: 96,
+      notes: 'أداء استثنائي وابتكار فكرة جديدة في خوارزمية التحكم',
     }));
     expect(sessions.some((item) => item.score === 88)).toBeFalsy();
 
     await loginUi(page);
     await page.goto('/student-portal');
     await expect(page.getByText('لا توجد نتائج تقييم منشورة حتى الآن.', { exact: true })).toHaveCount(0);
-    await expect(page.getByText('92 / 100', { exact: true })).toBeVisible();
-    await expect(page.getByText('أداء ممتاز وتفاعل متميز', { exact: true })).toBeVisible();
+    await expect(page.getByText('96 / 100', { exact: true })).toBeVisible();
+    await expect(page.getByText('أداء استثنائي وابتكار فكرة جديدة في خوارزمية التحكم', { exact: true })).toBeVisible();
     await expect(page.getByText('88 / 100', { exact: true })).toHaveCount(0);
     await expect(page.getByText('Youssef Ahmed', { exact: true })).toHaveCount(0);
   });
