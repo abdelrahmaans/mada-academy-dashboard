@@ -115,7 +115,6 @@ if (IsEnabled("MADA_APPLY_MIGRATIONS") || seedDemoData)
         await database.Database.MigrateAsync();
     if (seedDemoData)
         await DemoDataSeeder.SeedAsync(database);
-    }
 }
 
 if (IsEnabled("MADA_BOOTSTRAP_ADMIN_ENABLED"))
