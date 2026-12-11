@@ -104,10 +104,11 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 var seedDemoData = IsEnabled("MADA_SEED_DEMO_DATA");
+var seedProductionDemoData = IsEnabled("MADA_SEED_PRODUCTION_DEMO_DATA");
 if (seedDemoData && !app.Environment.IsDevelopment())
     throw new InvalidOperationException("MADA_SEED_DEMO_DATA is only allowed in the Development environment.");
 
-if (IsEnabled("MADA_APPLY_MIGRATIONS") || seedDemoData)
+if (IsEnabled("MADA_APPLY_MIGRATIONS") || seedDemoData || seedProductionDemoData)
 {
     await using var scope = app.Services.CreateAsyncScope();
     var database = scope.ServiceProvider.GetRequiredService<MadaDbContext>();
@@ -115,6 +116,8 @@ if (IsEnabled("MADA_APPLY_MIGRATIONS") || seedDemoData)
         await database.Database.MigrateAsync();
     if (seedDemoData)
         await DemoDataSeeder.SeedAsync(database);
+    if (seedProductionDemoData)
+        await ProductionDemoSeeder.SeedAsync(database, app.Configuration);
 }
 
 if (IsEnabled("MADA_BOOTSTRAP_ADMIN_ENABLED"))
