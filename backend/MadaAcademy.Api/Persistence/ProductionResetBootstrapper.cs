@@ -32,7 +32,9 @@ public static class ProductionResetBootstrapper
         if (tables.Length == 0) throw new InvalidOperationException("No application tables were found for production reset.");
 
         var tableList = string.Join(", ", tables.Select(item => $"{Quote(item.Schema)}.{Quote(item.Table!)}"));
+#pragma warning disable EF1002 // Table identifiers come only from the EF model and are quoted above.
         await db.Database.ExecuteSqlRawAsync($"TRUNCATE TABLE {tableList} RESTART IDENTITY CASCADE;", cancellationToken);
+#pragma warning restore EF1002
 
         var platformTenant = new Tenant
         {
