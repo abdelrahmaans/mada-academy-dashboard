@@ -105,10 +105,15 @@ var app = builder.Build();
 
 var seedDemoData = IsEnabled("MADA_SEED_DEMO_DATA");
 var seedProductionDemoData = IsEnabled("MADA_SEED_PRODUCTION_DEMO_DATA");
+var resetProductionData = IsEnabled("MADA_RESET_PRODUCTION_DATA");
 if (seedDemoData && !app.Environment.IsDevelopment())
     throw new InvalidOperationException("MADA_SEED_DEMO_DATA is only allowed in the Development environment.");
+if (resetProductionData && !app.Environment.IsProduction())
+    throw new InvalidOperationException("MADA_RESET_PRODUCTION_DATA is only allowed in the Production environment.");
+if (resetProductionData && (seedDemoData || seedProductionDemoData))
+    throw new InvalidOperationException("MADA_RESET_PRODUCTION_DATA cannot be combined with demo seeding.");
 
-if (IsEnabled("MADA_APPLY_MIGRATIONS") || seedDemoData || seedProductionDemoData)
+if (IsEnabled("MADA_APPLY_MIGRATIONS") || seedDemoData || seedProductionDemoData || resetProductionData)
 {
     await using var scope = app.Services.CreateAsyncScope();
     var database = scope.ServiceProvider.GetRequiredService<MadaDbContext>();
@@ -118,6 +123,13 @@ if (IsEnabled("MADA_APPLY_MIGRATIONS") || seedDemoData || seedProductionDemoData
         await DemoDataSeeder.SeedAsync(database);
     if (seedProductionDemoData)
         await ProductionDemoSeeder.SeedAsync(database, app.Configuration);
+    if (resetProductionData)
+        await ProductionResetBootstrapper.ResetAsync(
+            database,
+            scope.ServiceProvider.GetRequiredService<PasswordHashService>(),
+            app.Configuration,
+            scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("ProductionResetBootstrapper"),
+            CancellationToken.None);
 }
 
 if (IsEnabled("MADA_BOOTSTRAP_ADMIN_ENABLED"))
